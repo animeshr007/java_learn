@@ -21,28 +21,27 @@ public class ReportSummary {
         long missingRows = rows.stream().map(SalesRow::amount).filter(amount -> amount == null).count();
         List<SalesRow> apacRows = rows.stream().filter(row -> "APAC".equals(row.region())).toList();
 
-        Map<String,Integer> totalAmountPerRegions = CalculateTotalAmountPerRegion(rows);
+        Map<String,Integer> totalAmountPerRegions = calculateTotalAmountPerRegion(rows);
 
-       WriteOutput(totalAmountPerRegions,uniqueRows,missingRows,apacRows);
+       writeOutput(totalAmountPerRegions,uniqueRows,missingRows,apacRows);
 
     }
 
 
-    static private Map<String,Integer> CalculateTotalAmountPerRegion(List<SalesRow> rows){
-        double total = 0;
+     private static Map<String,Integer> calculateTotalAmountPerRegion(List<SalesRow> rows){
          Map<String, Integer> amountPerRegion = rows.stream().
                                                      collect(Collectors.groupingBy(SalesRow::region,
                                                              Collectors.summingInt(row-> row.amount() == null ? 0 : row.amount())));
        return amountPerRegion;
     }
 
-   static private void WriteOutput(Map<String,Integer> totalsByRegion,long uniqueRows,long missingAmountRows,List<SalesRow> apacRows){
+    private static void writeOutput(Map<String,Integer> totalsByRegion, long uniqueOwners, long missingAmountRows, List<SalesRow> apacRows){
        StringBuilder sb = new StringBuilder();
 
        sb.append("=== Sales Summary ===").append("\n");
 
        sb.append("Totals by region: ").append(totalsByRegion).append("\n");
-       sb.append("Unique Owners: ").append(uniqueRows).append("\n");
+       sb.append("Unique Owners: ").append(uniqueOwners).append("\n");
        sb.append("Rows missing amount: ").append(missingAmountRows).append("\n");
        sb.append("APAC rows: ").append("\n");
 
